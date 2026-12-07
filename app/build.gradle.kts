@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
 android {
     namespace = "com.example.dressingtable"
     compileSdk = 34
@@ -18,15 +19,30 @@ android {
         versionName = "0.2"
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
+    signingConfigs {
+        create("stable") {
+            storeFile = file("stable.keystore")
+            storePassword = "dressing123"
+            keyAlias = "dressing"
+            keyPassword = "dressing123"
         }
     }
+
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("stable")
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("stable")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
         jvmTarget = "17"
     }

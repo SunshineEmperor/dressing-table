@@ -37,10 +37,14 @@ class ProductListFragment : Fragment() {
 
         db = AppDatabase.get(requireContext())
 
+        // ★ 修改处：将 Snackbar 替换为跳转到详情页
         adapter = ProductAdapter { product ->
-            com.google.android.material.snackbar.Snackbar.make(
-                binding.root, "点击了：${product.name}", 1500
-            ).show()
+            val bundle = Bundle().apply { putLong("productId", product.id) }
+            val detailFragment = ProductDetailFragment().apply { arguments = bundle }
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, detailFragment)
+                .addToBackStack(null)
+                .commit()
         }
 
         // ★ 关键改动：3列网格布局

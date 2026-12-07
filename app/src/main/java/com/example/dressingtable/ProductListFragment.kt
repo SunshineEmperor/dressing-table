@@ -1,5 +1,6 @@
 package com.example.dressingtable
 
+import kotlinx.coroutines.flow.first
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View

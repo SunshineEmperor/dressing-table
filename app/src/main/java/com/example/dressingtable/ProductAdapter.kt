@@ -1,5 +1,6 @@
 package com.example.dressingtable
 
+import android.view.View
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater

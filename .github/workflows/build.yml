@@ -15,11 +15,30 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build debug APK
+      - name: Generate keystore if missing
         run: |
-          gradle assembleDebug --no-daemon
+          if [ ! -f app/stable.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore app/stable.keystore \
+              -alias dressing \
+              -keypass dressing123 \
+              -storepass dressing123 \
+              -dname "CN=DressingTable, OU=Dev, O=Dev, L=City, S=State, C=CN" \
+              -keyalg RSA -keysize 2048 -validity 10000
+            echo "keystore generated"
+          else
+            echo "keystore exists"
+          fi
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keystore-backup
+          path: app/stable.keystore

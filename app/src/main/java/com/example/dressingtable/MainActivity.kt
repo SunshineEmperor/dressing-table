@@ -15,14 +15,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (savedInstanceState == null) {
-            switchFragment(AddProductFragment())
+            switchFragment(ProductListFragment())
         }
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.tab_home -> switchFragment(AddProductFragment())
+                R.id.tab_home -> switchFragment(ProductListFragment())
                 R.id.tab_category -> switchFragment(CategoryFragment())
-                R.id.tab_stats -> switchFragment(PlaceholderFragment("统计"))
+                R.id.tab_stats -> switchFragment(AddProductFragment())
                 R.id.tab_settings -> switchFragment(PlaceholderFragment("设置"))
             }
             true

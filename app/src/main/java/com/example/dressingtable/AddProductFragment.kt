@@ -1,5 +1,6 @@
 package com.example.dressingtable
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +16,9 @@ import com.example.dressingtable.data.Product
 import com.example.dressingtable.databinding.FragmentAddProductBinding
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 class AddProductFragment : Fragment() {
 
@@ -23,6 +27,12 @@ class AddProductFragment : Fragment() {
 
     private lateinit var db: AppDatabase
     private var categories: List<Category> = emptyList()
+
+    private var expiryDateValue: String = ""
+    private var productionDateValue: String = ""
+
+    private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    private val monthFmt = DateTimeFormatter.ofPattern("yyyy-MM")
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,6 +50,7 @@ class AddProductFragment : Fragment() {
 
         setupCategorySpinner()
         setupExpiryModeToggle()
+        setupDatePickers()
         binding.btnSave.setOnClickListener { save() }
     }
 
@@ -98,6 +109,98 @@ class AddProductFragment : Fragment() {
         }
     }
 
+    private fun setupDatePickers() {
+        binding.textExpiryDirect.setOnClickListener {
+            pickDate(monthOnly = binding.checkExpiryMonthOnly.isChecked) { value ->
+                expiryDateValue = value
+                binding.textExpiryDirect.text = value
+                binding.textExpiryDirect.setTextColor(0xFF3D3D3D.toInt())
+                binding.btnClearExpiry.visibility = View.VISIBLE
+            }
+        }
+
+        binding.btnClearExpiry.setOnClickListener {
+            expiryDateValue = ""
+            binding.textExpiryDirect.text = "点击选择到期日"
+            binding.textExpiryDirect.setTextColor(0xFFAAAAAA.toInt())
+            binding.btnClearExpiry.visibility = View.GONE
+        }
+
+        binding.textProductionDate.setOnClickListener {
+            pickDate(monthOnly = binding.checkProductionMonthOnly.isChecked) { value ->
+                productionDateValue = value
+                binding.textProductionDate.text = value
+                binding.textProductionDate.setTextColor(0xFF3D3D3D.toInt())
+                binding.btnClearProduction.visibility = View.VISIBLE
+                updateCalcPreview()
+            }
+        }
+
+        binding.btnClearProduction.setOnClickListener {
+            productionDateValue = ""
+            binding.textProductionDate.text = "点击选择生产日期"
+            binding.textProductionDate.setTextColor(0xFFAAAAAA.toInt())
+            binding.btnClearProduction.visibility = View.GONE
+            updateCalcPreview()
+        }
+
+        binding.editShelfLife.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                updateCalcPreview()
+            }
+        })
+    }
+
+    private fun pickDate(monthOnly: Boolean, onPicked: (String) -> Unit) {
+        val today = LocalDate.now()
+        val dialog = DatePickerDialog(
+            requireContext(),
+            { _, year, month, day ->
+                val result = if (monthOnly) {
+                    YearMonth.of(year, month + 1).format(monthFmt)
+                } else {
+                    LocalDate.of(year, month + 1, day).format(dateFmt)
+                }
+                onPicked(result)
+            },
+            today.year, today.monthValue - 1, today.dayOfMonth
+        )
+        dialog.show()
+    }
+
+    private fun updateCalcPreview() {
+        if (productionDateValue.isEmpty()) {
+            binding.textCalcResult.text = "到期日将自动计算"
+            return
+        }
+        val months = binding.editShelfLife.text.toString().trim().toIntOrNull()
+        if (months == null || months <= 0) {
+            binding.textCalcResult.text = "填写保质期月数后显示到期日"
+            return
+        }
+        val startDate = normalizeToDate(productionDateValue)
+        val expiry = ExpiryCalculator.calcFromProduction(startDate, months)
+        binding.textCalcResult.text = if (expiry == null) {
+            "无法计算，请检查输入"
+        } else {
+            "预计到期：$expiry"
+        }
+    }
+
+    private fun normalizeToDate(value: String): String {
+        return try {
+            if (value.matches(Regex("\\d{4}-\\d{1,2}"))) {
+                YearMonth.parse(value, monthFmt).atDay(1).format(dateFmt)
+            } else {
+                value
+            }
+        } catch (e: Exception) {
+            value
+        }
+    }
+
     private fun save() {
         val category = selectedCategory()
         if (category == null) {
@@ -119,11 +222,8 @@ class AddProductFragment : Fragment() {
         }
         binding.editQuantity.error = null
 
-        val specAmount = binding.editSpec.text.toString().trim()
-            .toDoubleOrNull() ?: 0.0
-
-        val price = binding.editPrice.text.toString().trim()
-            .toDoubleOrNull() ?: 0.0
+        val specAmount = binding.editSpec.text.toString().trim().toDoubleOrNull() ?: 0.0
+        val price = binding.editPrice.text.toString().trim().toDoubleOrNull() ?: 0.0
 
         val isDirect = binding.radioGroupExpiry.checkedRadioButtonId == R.id.radioDirect
 
@@ -134,18 +234,17 @@ class AddProductFragment : Fragment() {
 
         if (isDirect) {
             inputType = 1
-            val raw = binding.editExpiryDirect.text.toString().trim()
-            if (raw.isNotEmpty()) {
-                val parsed = ExpiryCalculator.parseExpiryInput(raw)
-                if (parsed == null) {
-                    binding.editExpiryDirect.error = "格式不对，用 2027-05 或 2027-05-31"
-                    return
+            if (expiryDateValue.isNotEmpty()) {
+                val parsed = if (expiryDateValue.matches(Regex("\\d{4}-\\d{1,2}"))) {
+                    YearMonth.parse(expiryDateValue, monthFmt).atEndOfMonth().format(dateFmt)
+                } else {
+                    expiryDateValue
                 }
                 expiryDate = parsed
             }
         } else {
             inputType = 2
-            productionDate = binding.editProductionDate.text.toString().trim()
+            productionDate = productionDateValue
             shelfLifeMonths = binding.editShelfLife.text.toString().trim().toIntOrNull() ?: 0
 
             if (productionDate.isNotEmpty()) {
@@ -153,9 +252,10 @@ class AddProductFragment : Fragment() {
                     binding.editShelfLife.error = "请填写保质期月数"
                     return
                 }
-                val parsed = ExpiryCalculator.calcFromProduction(productionDate, shelfLifeMonths)
+                val startDate = normalizeToDate(productionDate)
+                val parsed = ExpiryCalculator.calcFromProduction(startDate, shelfLifeMonths)
                 if (parsed == null) {
-                    binding.editProductionDate.error = "日期格式不对，用 2025-01-15"
+                    showError("无法计算到期日，请检查生产日期和月数")
                     return
                 }
                 expiryDate = parsed
@@ -194,9 +294,11 @@ class AddProductFragment : Fragment() {
         binding.editSpec.setText("")
         binding.editPrice.setText("")
         binding.editNote.setText("")
-        binding.editExpiryDirect.setText("")
-        binding.editProductionDate.setText("")
         binding.editShelfLife.setText("")
+        binding.checkExpiryMonthOnly.isChecked = false
+        binding.checkProductionMonthOnly.isChecked = false
+        binding.btnClearExpiry.performClick()
+        binding.btnClearProduction.performClick()
         binding.radioGroupExpiry.check(R.id.radioDirect)
     }
 

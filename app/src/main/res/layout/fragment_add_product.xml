@@ -2,13 +2,13 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7F5"
-    android:padding="16dp">
+    android:background="#FAF7F5">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -19,6 +19,24 @@
             android:textColor="#3D3D3D"
             android:layout_marginBottom="20dp" />
 
+        <!-- 分类 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="分类 *"
+            android:textSize="14sp"
+            android:textColor="#8A8A8A" />
+
+        <Spinner
+            android:id="@+id/spinnerCategory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="#FFFFFF"
+            android:padding="8dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 品牌 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -27,7 +45,7 @@
             android:textColor="#8A8A8A" />
 
         <EditText
-            android:id="@+id/etBrand"
+            android:id="@+id/editBrand"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="#FFFFFF"
@@ -37,15 +55,16 @@
             android:inputType="text"
             android:textSize="16sp" />
 
+        <!-- 产品名称 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="产品名称"
+            android:text="产品名称 *"
             android:textSize="14sp"
             android:textColor="#8A8A8A" />
 
         <EditText
-            android:id="@+id/etName"
+            android:id="@+id/editName"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="#FFFFFF"
@@ -55,10 +74,12 @@
             android:inputType="text"
             android:textSize="16sp" />
 
+        <!-- 数量 + 单价 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -70,18 +91,19 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="净含量"
+                    android:text="数量 *"
                     android:textSize="14sp"
                     android:textColor="#8A8A8A" />
 
                 <EditText
-                    android:id="@+id/etVolume"
+                    android:id="@+id/editQuantity"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:background="#FFFFFF"
                     android:padding="12dp"
                     android:layout_marginTop="6dp"
-                    android:inputType="numberDecimal"
+                    android:inputType="number"
+                    android:text="1"
                     android:textSize="16sp" />
             </LinearLayout>
 
@@ -100,7 +122,7 @@
                     android:textColor="#8A8A8A" />
 
                 <EditText
-                    android:id="@+id/etPrice"
+                    android:id="@+id/editPrice"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:background="#FFFFFF"
@@ -111,44 +133,181 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- 规格 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/labelSpec"
+            android:text="规格（每支毫升数，可不填）"
+            android:textSize="14sp"
+            android:textColor="#8A8A8A" />
+
+        <EditText
+            android:id="@+id/editSpec"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="#FFFFFF"
+            android:padding="12dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:inputType="numberDecimal"
+            android:textSize="16sp" />
+
+        <!-- 保质期模式切换 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="保质期"
+            android:textSize="14sp"
+            android:textColor="#8A8A8A" />
+
+        <RadioGroup
+            android:id="@+id/radioGroupExpiry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="8dp">
+
+            <RadioButton
+                android:id="@+id/radioDirect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="直接填到期日"
+                android:checked="true"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/radioProduction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="生产日期推算"
+                android:layout_marginStart="16dp"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <!-- 模式A：直接填到期日 -->
+        <LinearLayout
+            android:id="@+id/layoutDirect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/editExpiryDirect"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="#FFFFFF"
+                android:padding="12dp"
+                android:hint="2027-05 或 2027-05-31"
+                android:inputType="text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="只填到月份时，默认当月最后一天到期"
+                android:textSize="12sp"
+                android:textColor="#AAAAAA"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <!-- 模式B：生产日期 + 月数 -->
+        <LinearLayout
+            android:id="@+id/layoutProduction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.4"
+                android:orientation="vertical"
+                android:layout_marginEnd="8dp">
+
+                <EditText
+                    android:id="@+id/editProductionDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="#FFFFFF"
+                    android:padding="12dp"
+                    android:hint="生产日期 2025-01-15"
+                    android:inputType="text"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginStart="8dp">
+
+                <EditText
+                    android:id="@+id/editShelfLife"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="#FFFFFF"
+                    android:padding="12dp"
+                    android:hint="月数 36"
+                    android:inputType="number"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 备注 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="备注"
             android:textSize="14sp"
-            android:textColor="#8A8A8A"
-            android:layout_marginTop="16dp" />
+            android:textColor="#8A8A8A" />
 
         <EditText
-            android:id="@+id/etNote"
+            android:id="@+id/editNote"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
+            android:layout_height="80dp"
             android:background="#FFFFFF"
             android:padding="12dp"
-            android:layout_marginTop="6dp"
             android:gravity="top"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
             android:inputType="textMultiLine"
             android:textSize="16sp" />
 
+        <!-- 拍照 -->
         <Button
             android:id="@+id/btnPhoto"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="16dp"
             android:text="📷 拍照"
-            android:textSize="16sp"
-            android:backgroundTint="#F0E6E0"
-            android:textColor="#3D3D3D" />
+            android:backgroundTint="#F0E4DE"
+            android:textColor="#3D3D3D"
+            android:layout_marginBottom="16dp" />
 
+        <!-- 保存 -->
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="24dp"
             android:text="保存"
-            android:textSize="17sp"
             android:backgroundTint="#E8A0BF"
-            android:textColor="#FFFFFF" />
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:text="* 为必填项"
+            android:textSize="12sp"
+            android:textColor="#AAAAAA" />
 
     </LinearLayout>
 </ScrollView>

@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.tab_home -> switchFragment(AddProductFragment())
-                R.id.tab_category -> switchFragment(PlaceholderFragment("分类"))
+                R.id.tab_category -> switchFragment(CategoryFragment())
                 R.id.tab_stats -> switchFragment(PlaceholderFragment("统计"))
                 R.id.tab_settings -> switchFragment(PlaceholderFragment("设置"))
             }

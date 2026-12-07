@@ -138,7 +138,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/labelSpec"
-            android:text="规格（每支毫升数，可不填）"
+            android:text="规格（每单位数量，可不填）"
             android:textSize="14sp"
             android:textColor="#8A8A8A" />
 
@@ -167,7 +167,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginTop="6dp"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="12dp">
 
             <RadioButton
                 android:id="@+id/radioDirect"
@@ -186,7 +186,7 @@
                 android:textSize="14sp" />
         </RadioGroup>
 
-        <!-- 模式A：直接填到期日 -->
+        <!-- 模式A：直接选到期日 -->
         <LinearLayout
             android:id="@+id/layoutDirect"
             android:layout_width="match_parent"
@@ -194,23 +194,50 @@
             android:orientation="vertical"
             android:layout_marginBottom="16dp">
 
-            <EditText
-                android:id="@+id/editExpiryDirect"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
+                android:orientation="horizontal"
                 android:background="#FFFFFF"
-                android:padding="12dp"
-                android:hint="2027-05 或 2027-05-31"
-                android:inputType="text"
-                android:textSize="16sp" />
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp">
+
+                <TextView
+                    android:id="@+id/textExpiryDirect"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="点击选择到期日"
+                    android:textSize="16sp"
+                    android:textColor="#AAAAAA" />
+
+                <Button
+                    android:id="@+id/btnClearExpiry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="清空"
+                    android:textSize="12sp"
+                    android:backgroundTint="#F0E4DE"
+                    android:textColor="#8A8A8A"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <CheckBox
+                android:id="@+id/checkExpiryMonthOnly"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="包装上只标到月份"
+                android:textSize="13sp"
+                android:layout_marginTop="8dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="只填到月份时，默认当月最后一天到期"
+                android:text="只选月份时，默认当月最后一天到期"
                 android:textSize="12sp"
                 android:textColor="#AAAAAA"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <!-- 模式B：生产日期 + 月数 -->
@@ -218,45 +245,82 @@
             android:id="@+id/layoutProduction"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="16dp"
             android:visibility="gone">
 
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.4"
-                android:orientation="vertical"
-                android:layout_marginEnd="8dp">
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:background="#FFFFFF"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp">
 
-                <EditText
-                    android:id="@+id/editProductionDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="#FFFFFF"
-                    android:padding="12dp"
-                    android:hint="生产日期 2025-01-15"
-                    android:inputType="text"
-                    android:textSize="16sp" />
+                <TextView
+                    android:id="@+id/textProductionDate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="点击选择生产日期"
+                    android:textSize="16sp"
+                    android:textColor="#AAAAAA" />
+
+                <Button
+                    android:id="@+id/btnClearProduction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="清空"
+                    android:textSize="12sp"
+                    android:backgroundTint="#F0E4DE"
+                    android:textColor="#8A8A8A"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <CheckBox
+                android:id="@+id/checkProductionMonthOnly"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="8dp">
+                android:text="包装上只标到月份"
+                android:textSize="13sp"
+                android:layout_marginTop="8dp" />
 
-                <EditText
-                    android:id="@+id/editShelfLife"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="#FFFFFF"
-                    android:padding="12dp"
-                    android:hint="月数 36"
-                    android:inputType="number"
-                    android:textSize="16sp" />
-            </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="只选月份时，按当月 1 号起算"
+                android:textSize="12sp"
+                android:textColor="#AAAAAA"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="保质期（月数）"
+                android:textSize="14sp"
+                android:textColor="#8A8A8A"
+                android:layout_marginTop="12dp" />
+
+            <EditText
+                android:id="@+id/editShelfLife"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="#FFFFFF"
+                android:padding="12dp"
+                android:hint="如 36"
+                android:inputType="number"
+                android:layout_marginTop="6dp"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/textCalcResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="到期日将自动计算"
+                android:textSize="13sp"
+                android:textColor="#E8A0BF"
+                android:layout_marginTop="8dp" />
         </LinearLayout>
 
         <!-- 备注 -->

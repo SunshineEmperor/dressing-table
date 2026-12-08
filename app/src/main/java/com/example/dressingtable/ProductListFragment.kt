@@ -42,7 +42,7 @@ class ProductListFragment : Fragment() {
             val bundle = Bundle().apply { putLong("productId", product.id) }
             val detailFragment = ProductDetailFragment().apply { arguments = bundle }
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, detailFragment)
+                .replace(R.id.container, detailFragment)
                 .addToBackStack(null)
                 .commit()
         }

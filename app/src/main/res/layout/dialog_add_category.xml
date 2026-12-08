@@ -5,41 +5,33 @@
     android:orientation="vertical"
     android:padding="24dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="分类名称"
-        android:textSize="14sp"
-        android:textColor="#8A8A8A" />
-
-    <EditText
-        android:id="@+id/editCategoryName"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:hint="如：牙膏、卫生巾"
-        android:background="#FFFFFF"
-        android:padding="12dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="16dp"
-        android:inputType="text"
-        android:textSize="16sp" />
-
-    <TextView
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="计量单位"
-        android:textSize="14sp"
-        android:textColor="#8A8A8A" />
+        android:hint="分类名称"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-    <EditText
-        android:id="@+id/editCategoryUnit"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editCategoryName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:hint="如：支、盒、片"
-        android:background="#FFFFFF"
-        android:padding="12dp"
-        android:layout_marginTop="6dp"
-        android:inputType="text"
-        android:textSize="16sp" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="默认单位"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editDefaultUnit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
 
 </LinearLayout>

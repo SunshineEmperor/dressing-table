@@ -19,6 +19,7 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- 单位改为只读，点击弹出菜单选择 -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,11 +31,13 @@
             android:id="@+id/editDefaultUnit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
+            android:focusable="false"
+            android:clickable="true"
+            android:cursorVisible="false"
+            android:inputType="none"
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- 新增：管理模式选择 -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -42,29 +45,30 @@
         android:text="管理模式"
         android:textStyle="bold" />
 
+    <!-- 改为纵向，避免文字被挤成竖排 -->
     <RadioGroup
         android:id="@+id/rgTrackingType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <RadioButton
             android:id="@+id/rbStatus"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
+            android:minHeight="48dp"
             android:text="按状态（看开封保质期）" />
 
         <RadioButton
             android:id="@+id/rbCount"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:minHeight="48dp"
             android:text="按数量（数个数）" />
     </RadioGroup>
 
-    <!-- 新增：开封保质期天数（仅按状态时有效） -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/layoutShelfLife"
         android:layout_width="match_parent"

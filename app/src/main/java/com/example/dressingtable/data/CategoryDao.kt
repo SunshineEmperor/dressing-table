@@ -8,22 +8,19 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ProductDao {
-    @Query("SELECT * FROM products ORDER BY expiryDate ASC")
-    fun getAll(): Flow<List<Product>>
+interface CategoryDao {
+    @Query("SELECT * FROM categories")
+    fun getAll(): Flow<List<Category>>
 
-    @Query("SELECT * FROM products WHERE id = :id")
-    suspend fun findById(id: Long): Product?
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun getById(id: Long): Category?
 
     @Insert
-    suspend fun insert(product: Product): Long
+    suspend fun insert(category: Category): Long
 
     @Update
-    suspend fun update(product: Product)
+    suspend fun update(category: Category)
 
     @Delete
-    suspend fun delete(product: Product)
-
-    @Query("DELETE FROM products WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    suspend fun delete(category: Category)
 }

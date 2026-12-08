@@ -45,8 +45,12 @@ class CategoryFragment : Fragment() {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getView(position, convertView, parent)
                 val item = getItem(position)
+                val typeText = if (item!!.trackingType == 0) "状态" else "数量"
+                val shelfText = if (item.trackingType == 0 && item.shelfLifeDays > 0) {
+                    " | 开封${item.shelfLifeDays}天"
+                } else ""
                 view.findViewById<TextView>(android.R.id.text1).text =
-                    "${item!!.name}    （单位：${item.unit}）"
+                    "${item.name}（${item.unit}·${typeText}${shelfText}）"
                 return view
             }
         }
@@ -74,6 +78,17 @@ class CategoryFragment : Fragment() {
     private fun showAddDialog() {
         val dialogBinding = DialogAddCategoryBinding.inflate(layoutInflater)
 
+        // 根据管理模式切换「开封保质期」输入框的显隐
+        fun updateShelfLifeVisibility() {
+            val isStatus = dialogBinding.rbStatus.isChecked
+            dialogBinding.layoutShelfLife.visibility =
+                if (isStatus) View.VISIBLE else View.GONE
+        }
+        updateShelfLifeVisibility()
+        dialogBinding.rgTrackingType.setOnCheckedChangeListener { _, _ ->
+            updateShelfLifeVisibility()
+        }
+
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("新建分类")
             .setView(dialogBinding.root)
@@ -84,6 +99,9 @@ class CategoryFragment : Fragment() {
                 getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                     val name = dialogBinding.editCategoryName.text.toString().trim()
                     val unit = dialogBinding.editDefaultUnit.text.toString().trim()
+                    val trackingType = if (dialogBinding.rbStatus.isChecked) 0 else 1
+                    val shelfLifeText = dialogBinding.editShelfLife.text.toString().trim()
+                    val shelfLifeDays = shelfLifeText.toIntOrNull() ?: 0
 
                     if (name.isEmpty()) {
                         dialogBinding.editCategoryName.error = "名称不能为空"
@@ -95,7 +113,14 @@ class CategoryFragment : Fragment() {
                     }
 
                     lifecycleScope.launch {
-                        db.categoryDao().insert(Category(name = name, unit = unit))
+                        db.categoryDao().insert(
+                            Category(
+                                name = name,
+                                unit = unit,
+                                trackingType = trackingType,
+                                shelfLifeDays = shelfLifeDays
+                            )
+                        )
                         dismiss()
                     }
                 }

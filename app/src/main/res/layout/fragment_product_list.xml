@@ -42,7 +42,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             app:singleSelection="true"
-            app:selectionRequired="false">
+            app:selectionRequired="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipAll"

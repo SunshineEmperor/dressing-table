@@ -83,14 +83,14 @@ class CategoryFragment : Fragment() {
             .apply {
                 getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                     val name = dialogBinding.editCategoryName.text.toString().trim()
-                    val unit = dialogBinding.editCategoryUnit.text.toString().trim()
+                    val unit = dialogBinding.editDefaultUnit.text.toString().trim()
 
                     if (name.isEmpty()) {
                         dialogBinding.editCategoryName.error = "名称不能为空"
                         return@setOnClickListener
                     }
                     if (unit.isEmpty()) {
-                        dialogBinding.editCategoryUnit.error = "单位不能为空"
+                        dialogBinding.editDefaultUnit.error = "单位不能为空"
                         return@setOnClickListener
                     }
 

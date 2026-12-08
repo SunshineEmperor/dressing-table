@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.tab_home -> switchFragment(ProductListFragment())
                 R.id.tab_category -> switchFragment(CategoryFragment())
                 R.id.tab_stats -> switchFragment(AddProductFragment())
-                R.id.tab_settings -> switchFragment(PlaceholderFragment("设置"))
+                R.id.tab_settings -> switchFragment(PlaceHolderFragment("设置"))
             }
             true
         }

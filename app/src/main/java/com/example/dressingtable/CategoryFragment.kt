@@ -46,11 +46,11 @@ class CategoryFragment : Fragment() {
                 val view = super.getView(position, convertView, parent)
                 val item = getItem(position)
                 val typeText = if (item!!.trackingType == 0) "状态" else "数量"
-                val shelfText = if (item.trackingType == 0 && item.shelfLifeDays > 0) {
-                    " | 开封${item.shelfLifeDays}天"
-                } else ""
-                view.findViewById<TextView>(android.R.id.text1).text =
-                    "${item.name}（${item.unit}·${typeText}${shelfText}）"
+val shelfText = if (item.trackingType == 0 && item.openShelfLifeDays > 0) {
+    " | 开封${item.openShelfLifeDays}天"
+} else ""
+view.findViewById<TextView>(android.R.id.text1).text =
+    "${item.name}（${item.unit}·${typeText}${shelfText}）"
                 return view
             }
         }
@@ -101,7 +101,7 @@ class CategoryFragment : Fragment() {
                     val unit = dialogBinding.editDefaultUnit.text.toString().trim()
                     val trackingType = if (dialogBinding.rbStatus.isChecked) 0 else 1
                     val shelfLifeText = dialogBinding.editShelfLife.text.toString().trim()
-                    val shelfLifeDays = shelfLifeText.toIntOrNull() ?: 0
+val openShelfLifeDays = shelfLifeText.toIntOrNull() ?: 0
 
                     if (name.isEmpty()) {
                         dialogBinding.editCategoryName.error = "名称不能为空"
@@ -114,13 +114,13 @@ class CategoryFragment : Fragment() {
 
                     lifecycleScope.launch {
                         db.categoryDao().insert(
-                            Category(
-                                name = name,
-                                unit = unit,
-                                trackingType = trackingType,
-                                shelfLifeDays = shelfLifeDays
-                            )
-                        )
+    Category(
+        name = name,
+        unit = unit,
+        trackingType = trackingType,
+        openShelfLifeDays = openShelfLifeDays
+    )
+)
                         dismiss()
                     }
                 }

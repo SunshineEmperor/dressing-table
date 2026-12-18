@@ -441,13 +441,18 @@ class AddProductFragment : Fragment() {
             openedDate = openedDate
         )
 
+               val rootView = binding.root
         lifecycleScope.launch {
             db.productDao().insert(product)
-            clearForm()
+            // View 可能已销毁，写库照常完成，但不再碰 UI
+            if (_binding != null) {
+                clearForm()
+            }
             val expiryText = if (expiryDate.isEmpty()) "未填" else expiryDate
-            Snackbar.make(binding.root, "已保存：$name（到期 $expiryText）", Snackbar.LENGTH_LONG)
+            Snackbar.make(rootView, "已保存：$name（到期 $expiryText）", Snackbar.LENGTH_LONG)
                 .show()
         }
+
     }
 
     private fun clearForm() {

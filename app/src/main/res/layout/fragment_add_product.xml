@@ -173,6 +173,112 @@
         android:textColor="#8A8A8A" />
 
 </LinearLayout>
+        <!-- ===== 模式A 专属：使用状态（按状态管理的分类才显示） ===== -->
+        <LinearLayout
+            android:id="@+id/layoutStatusSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="使用状态"
+                android:textSize="14sp"
+                android:textColor="#8A8A8A" />
+
+            <RadioGroup
+                android:id="@+id/rgProductStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp">
+
+                <RadioButton
+                    android:id="@+id/rbSealed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="未开封"
+                    android:textSize="14sp" />
+
+                <RadioButton
+                    android:id="@+id/rbOpened"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="已开封"
+                    android:textSize="14sp" />
+
+                <RadioButton
+                    android:id="@+id/rbUsedUp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="已用完"
+                    android:textSize="14sp" />
+            </RadioGroup>
+
+            <!-- 开封日期：选「已开封」时才出现 -->
+            <LinearLayout
+                android:id="@+id/layoutOpenedDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal"
+                    android:background="#FFFFFF"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="8dp">
+
+                    <TextView
+                        android:id="@+id/textOpenedDate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="点击选择开封日期"
+                        android:textSize="16sp"
+                        android:textColor="#AAAAAA" />
+
+                    <Button
+                        android:id="@+id/btnClearOpenedDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:text="清空"
+                        android:textSize="12sp"
+                        android:backgroundTint="#F0E4DE"
+                        android:textColor="#8A8A8A"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/textOpenExpiryPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="开封后到期日将自动计算"
+                    android:textSize="13sp"
+                    android:textColor="#E8A0BF"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== 模式B 专属：总数换算预览 ===== -->
+        <TextView
+            android:id="@+id/textTotalCountPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:textSize="13sp"
+            android:textColor="#E8A0BF"
+            android:visibility="gone" />
 
         <!-- 保质期模式切换 -->
         <TextView

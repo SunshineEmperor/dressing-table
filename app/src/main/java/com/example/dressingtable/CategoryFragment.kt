@@ -69,7 +69,7 @@ class CategoryFragment : Fragment() {
             true
         }
 
-                viewLifecycleOwner.lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             db.categoryDao().getAll().collect { list ->
                 val b = _binding ?: return@collect
                 adapter?.clear()
@@ -88,19 +88,16 @@ class CategoryFragment : Fragment() {
             "ml", "g", "次", "套"
         )
 
-        // 购买单位：点击弹菜单
         dialogBinding.editDefaultUnit.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("选择购买单位")
                 .setItems(unitOptions) { _, which ->
                     dialogBinding.editDefaultUnit.setText(unitOptions[which])
-                    // 购买单位变了，子单位可能不再合法，清空重选
                     dialogBinding.editSubUnit.setText("")
                 }
                 .show()
         }
 
-        // 子单位：根据购买单位给出候选
         dialogBinding.editSubUnit.setOnClickListener {
             val purchaseUnit = dialogBinding.editDefaultUnit.text.toString().trim()
             if (purchaseUnit.isEmpty()) {
@@ -126,7 +123,6 @@ class CategoryFragment : Fragment() {
                 .show()
         }
 
-        // 按管理模式切换两个专属区块
         fun updateModeVisibility() {
             val isStatus = dialogBinding.rbStatus.isChecked
             dialogBinding.layoutShelfLife.visibility =
@@ -196,9 +192,10 @@ class CategoryFragment : Fragment() {
             .show()
     }
 
-      override fun onDestroyView() {
+    override fun onDestroyView() {
         super.onDestroyView()
         binding.categoryList.adapter = null
         adapter = null
         _binding = null
     }
+}

@@ -59,9 +59,10 @@ class AddProductFragment : Fragment() {
 
     // ---------------- 分类 ----------------
 
-    private fun setupCategorySpinner() {
-        lifecycleScope.launch {
+        private fun setupCategorySpinner() {
+        viewLifecycleOwner.lifecycleScope.launch {
             db.categoryDao().getAll().collect { list ->
+                if (_binding == null) return@collect
                 categories = list
                 val names = list.map { it.name }
                 val adapter = ArrayAdapter(
@@ -79,6 +80,7 @@ class AddProductFragment : Fragment() {
                         override fun onItemSelected(
                             parent: AdapterView<*>?, view: View?, position: Int, id: Long
                         ) {
+                            if (_binding == null) return
                             applyCategoryRules()
                         }
 
@@ -87,6 +89,7 @@ class AddProductFragment : Fragment() {
             }
         }
     }
+
 
     private fun selectedCategory(): Category? {
         val pos = binding.spinnerCategory.selectedItemPosition

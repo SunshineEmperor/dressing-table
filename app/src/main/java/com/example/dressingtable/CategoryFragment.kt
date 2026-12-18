@@ -69,11 +69,12 @@ class CategoryFragment : Fragment() {
             true
         }
 
-        lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
             db.categoryDao().getAll().collect { list ->
+                val b = _binding ?: return@collect
                 adapter?.clear()
                 adapter?.addAll(list)
-                binding.emptyText.visibility =
+                b.emptyText.visibility =
                     if (list.isEmpty()) View.VISIBLE else View.GONE
             }
         }
@@ -195,8 +196,9 @@ class CategoryFragment : Fragment() {
             .show()
     }
 
-    override fun onDestroyView() {
+      override fun onDestroyView() {
         super.onDestroyView()
+        binding.categoryList.adapter = null
+        adapter = null
         _binding = null
     }
-}

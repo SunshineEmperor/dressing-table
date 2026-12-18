@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Category::class, Product::class],
-    version = 2, // 确保这里是 2
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,13 +21,19 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        // 定义从版本 1 到版本 2 的迁移规则
+        /** v1 → v2：分类表新增追踪模式与开封保质期 */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // 给 categories 表添加 trackingType 列，默认值为 0
                 db.execSQL("ALTER TABLE categories ADD COLUMN trackingType INTEGER NOT NULL DEFAULT 0")
-                // 给 categories 表添加 openShelfLifeDays 列，默认值为 0
                 db.execSQL("ALTER TABLE categories ADD COLUMN openShelfLifeDays INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** v2 → v3：产品表新增使用状态与开封日期 */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE products ADD COLUMN status INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE products ADD COLUMN openedDate TEXT NOT NULL DEFAULT ''")
             }
         }
 
@@ -38,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "dressing_table.db"
                 )
-                .addMigrations(MIGRATION_1_2) // 注册迁移
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
                 INSTANCE = instance
                 instance

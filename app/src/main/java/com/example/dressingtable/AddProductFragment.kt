@@ -54,6 +54,7 @@ class AddProductFragment : Fragment() {
         binding.btnSave.setOnClickListener { save() }
     }
 
+    
     private fun setupCategorySpinner() {
         lifecycleScope.launch {
             db.categoryDao().getAll().collect { list ->
@@ -83,14 +84,25 @@ class AddProductFragment : Fragment() {
         }
     }
 
-    private fun updateSpecLabel() {
+        private fun updateSpecLabel() {
         val category = selectedCategory()
-        binding.labelSpec.text = if (category == null) {
-            "规格（每单位数量，可不填）"
+        if (category == null) {
+            binding.labelSpec.text = "规格（每单位数量，可不填）"
+            binding.tvSpecUnit.text = "单位"
+            return
+        }
+
+        if (category.subUnit.isNotBlank()) {
+            binding.labelSpec.text = "规格（每${category.unit}多少${category.subUnit}，可不填）"
+            binding.tvSpecUnit.text = category.subUnit
+            binding.tvSpecUnit.setTextColor(0xFF3D3D3D.toInt())
         } else {
-            "规格（每${category.unit}数量，可不填）"
+            binding.labelSpec.text = "规格（每${category.unit}数量，可不填）"
+            binding.tvSpecUnit.text = category.unit
+            binding.tvSpecUnit.setTextColor(0xFF8A8A8A.toInt())
         }
     }
+
 
     private fun selectedCategory(): Category? {
         val pos = binding.spinnerCategory.selectedItemPosition

@@ -37,7 +37,6 @@ class ProductListFragment : Fragment() {
 
         db = AppDatabase.get(requireContext())
 
-        // ★ 修改处：将 Snackbar 替换为跳转到详情页
         adapter = ProductAdapter { product ->
             val bundle = Bundle().apply { putLong("productId", product.id) }
             val detailFragment = ProductDetailFragment().apply { arguments = bundle }
@@ -47,11 +46,9 @@ class ProductListFragment : Fragment() {
                 .commit()
         }
 
-        // ★ 关键改动：3列网格布局
         binding.productRecycler.layoutManager = GridLayoutManager(requireContext(), 3)
         binding.productRecycler.adapter = adapter
 
-        // 搜索
         binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = true
             override fun onQueryTextChange(newText: String?): Boolean {
@@ -60,7 +57,6 @@ class ProductListFragment : Fragment() {
             }
         })
 
-        // 筛选 Chips
         binding.chipAll.setOnCheckedChangeListener { _, checked ->
             if (checked) adapter?.currentFilter = ProductAdapter.FilterType.ALL
         }
@@ -71,9 +67,11 @@ class ProductListFragment : Fragment() {
             if (checked) adapter?.currentFilter = ProductAdapter.FilterType.EXPIRED
         }
 
-        // 加载数据
-        lifecycleScope.launch {
+        // ★ 关键修复：改用 viewLifecycleOwner，View 销毁时自动取消收集
+        viewLifecycleOwner.lifecycleScope.launch {
             db.productDao().getAll().collect { products ->
+                val b = _binding ?: return@collect   // 双保险
+
                 val catMap = mutableMapOf<Long, Category>()
                 db.categoryDao().getAll().first().forEach { catMap[it.id] = it }
 
@@ -89,7 +87,7 @@ class ProductListFragment : Fragment() {
                         l == ExpiryStatus.Level.MONTH
                 }
 
-                binding.summaryText.text = buildString {
+                b.summaryText.text = buildString {
                     append("共 ${products.size} 项")
                     if (expired > 0) append(" · 已过期 $expired")
                     if (warning > 0) append(" · 需关注 $warning")
@@ -100,6 +98,8 @@ class ProductListFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.productRecycler.adapter = null
+        adapter = null
         _binding = null
     }
 }

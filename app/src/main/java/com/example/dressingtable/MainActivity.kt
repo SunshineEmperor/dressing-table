@@ -55,18 +55,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 下次启动时把上次的崩溃堆栈弹出来 */
+       /** 下次启动时把上次的崩溃堆栈弹出来，支持一键复制 */
     private fun showLastCrashIfAny() {
         val f = crashFile()
         if (!f.exists()) return
         val text = try { f.readText() } catch (e: Exception) { return }
-        f.delete()
+
         AlertDialog.Builder(this)
-            .setTitle("上次崩溃日志（请截图）")
+            .setTitle("上次崩溃日志")
             .setMessage(text)
-            .setPositiveButton("知道了", null)
+            .setPositiveButton("复制") { _, _ ->
+                val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                    as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+                android.widget.Toast.makeText(this, "已复制到剪贴板", android.widget.Toast.LENGTH_SHORT).show()
+                f.delete()
+            }
+            .setNegativeButton("关闭") { _, _ -> f.delete() }
+            .setNeutralButton("留着", null)
             .show()
     }
+
 
     private fun switchFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()

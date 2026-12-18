@@ -30,6 +30,7 @@ class AddProductFragment : Fragment() {
 
     private var expiryDateValue: String = ""
     private var productionDateValue: String = ""
+    private var openedDateValue: String = ""
 
     private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     private val monthFmt = DateTimeFormatter.ofPattern("yyyy-MM")
@@ -51,10 +52,13 @@ class AddProductFragment : Fragment() {
         setupCategorySpinner()
         setupExpiryModeToggle()
         setupDatePickers()
+        setupStatusSection()
+        setupCountPreview()
         binding.btnSave.setOnClickListener { save() }
     }
 
-    
+    // ---------------- 分类 ----------------
+
     private fun setupCategorySpinner() {
         lifecycleScope.launch {
             db.categoryDao().getAll().collect { list ->
@@ -68,14 +72,14 @@ class AddProductFragment : Fragment() {
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 binding.spinnerCategory.adapter = adapter
 
-                updateSpecLabel()
+                applyCategoryRules()
 
                 binding.spinnerCategory.onItemSelectedListener =
                     object : AdapterView.OnItemSelectedListener {
                         override fun onItemSelected(
                             parent: AdapterView<*>?, view: View?, position: Int, id: Long
                         ) {
-                            updateSpecLabel()
+                            applyCategoryRules()
                         }
 
                         override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -84,7 +88,28 @@ class AddProductFragment : Fragment() {
         }
     }
 
-        private fun updateSpecLabel() {
+    private fun selectedCategory(): Category? {
+        val pos = binding.spinnerCategory.selectedItemPosition
+        return if (pos >= 0 && pos < categories.size) categories[pos] else null
+    }
+
+    /** 根据分类的 trackingType 切换界面 */
+    private fun applyCategoryRules() {
+        val category = selectedCategory()
+        updateSpecLabel()
+
+        val isStatusMode = category != null && category.trackingType == 0
+        val isCountMode = category != null && category.trackingType == 1
+
+        binding.layoutStatusSection.visibility = if (isStatusMode) View.VISIBLE else View.GONE
+        binding.textTotalCountPreview.visibility = if (isCountMode) View.VISIBLE else View.GONE
+
+        updateOpenedDateVisibility()
+        updateOpenExpiryPreview()
+        updateTotalCountPreview()
+    }
+
+    private fun updateSpecLabel() {
         val category = selectedCategory()
         if (category == null) {
             binding.labelSpec.text = "规格（每单位数量，可不填）"
@@ -103,11 +128,120 @@ class AddProductFragment : Fragment() {
         }
     }
 
+    // ---------------- 模式A：状态 ----------------
 
-    private fun selectedCategory(): Category? {
-        val pos = binding.spinnerCategory.selectedItemPosition
-        return if (pos >= 0 && pos < categories.size) categories[pos] else null
+    private fun setupStatusSection() {
+        binding.rgProductStatus.setOnCheckedChangeListener { _, _ ->
+            updateOpenedDateVisibility()
+            updateOpenExpiryPreview()
+        }
+
+        binding.textOpenedDate.setOnClickListener {
+            pickDate(monthOnly = false) { value ->
+                openedDateValue = value
+                binding.textOpenedDate.text = value
+                binding.textOpenedDate.setTextColor(0xFF3D3D3D.toInt())
+                binding.btnClearOpenedDate.visibility = View.VISIBLE
+                updateOpenExpiryPreview()
+            }
+        }
+
+        binding.btnClearOpenedDate.setOnClickListener {
+            openedDateValue = ""
+            binding.textOpenedDate.text = "点击选择开封日期"
+            binding.textOpenedDate.setTextColor(0xFFAAAAAA.toInt())
+            binding.btnClearOpenedDate.visibility = View.GONE
+            updateOpenExpiryPreview()
+        }
     }
+
+    private fun updateOpenedDateVisibility() {
+        val category = selectedCategory()
+        val show = category != null &&
+            category.trackingType == 0 &&
+            binding.rbOpened.isChecked
+        binding.layoutOpenedDate.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    private fun currentStatus(): Int = when (binding.rgProductStatus.checkedRadioButtonId) {
+        R.id.rbOpened -> Product.STATUS_OPENED
+        R.id.rbUsedUp -> Product.STATUS_USED_UP
+        else -> Product.STATUS_SEALED
+    }
+
+    /** 开封日 + 分类开封保质期 → 开封后到期日 */
+    private fun calcOpenExpiry(): String? {
+        val category = selectedCategory() ?: return null
+        if (category.openShelfLifeDays <= 0) return null
+        if (openedDateValue.isEmpty()) return null
+        return try {
+            LocalDate.parse(openedDateValue, dateFmt)
+                .plusDays(category.openShelfLifeDays.toLong())
+                .format(dateFmt)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun updateOpenExpiryPreview() {
+        val category = selectedCategory()
+        if (category == null || category.trackingType != 0) return
+
+        if (!binding.rbOpened.isChecked) {
+            binding.textOpenExpiryPreview.text = "开封后开始计算保质期"
+            return
+        }
+        if (category.openShelfLifeDays <= 0) {
+            binding.textOpenExpiryPreview.text = "该分类未设置开封保质期"
+            return
+        }
+        val openExpiry = calcOpenExpiry()
+        binding.textOpenExpiryPreview.text = if (openExpiry == null) {
+            "选择开封日期后显示到期日（${category.openShelfLifeDays}天）"
+        } else {
+            "开封后到期：$openExpiry"
+        }
+    }
+
+    // ---------------- 模式B：数量 ----------------
+
+    private fun setupCountPreview() {
+        val watcher = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                updateTotalCountPreview()
+            }
+        }
+        binding.editQuantity.addTextChangedListener(watcher)
+        binding.editSpec.addTextChangedListener(watcher)
+    }
+
+    private fun updateTotalCountPreview() {
+        val category = selectedCategory()
+        if (category == null || category.trackingType != 1) return
+
+        val qty = binding.editQuantity.text.toString().trim().toIntOrNull() ?: 0
+        val spec = binding.editSpec.text.toString().trim().toDoubleOrNull() ?: 0.0
+
+        binding.textTotalCountPreview.text = when {
+            category.subUnit.isBlank() ->
+                "共 $qty ${category.unit}"
+            qty <= 0 ->
+                "填写数量后显示总数"
+            spec <= 0 ->
+                "填写每${category.unit}多少${category.subUnit}后显示总数"
+            else -> {
+                val total = (qty * spec).toInt()
+                "共 $qty ${category.unit} × ${trimNum(spec)} ${category.subUnit} = $total ${category.subUnit}"
+            }
+        }
+    }
+
+    private fun trimNum(d: Double): String =
+        if (d == d.toLong().toDouble()) d.toLong().toString() else d.toString()
+
+    // ---------------- 保质期 ----------------
 
     private fun setupExpiryModeToggle() {
         binding.radioGroupExpiry.setOnCheckedChangeListener { _, checkedId ->
@@ -213,6 +347,8 @@ class AddProductFragment : Fragment() {
         }
     }
 
+    // ---------------- 保存 ----------------
+
     private fun save() {
         val category = selectedCategory()
         if (category == null) {
@@ -274,6 +410,16 @@ class AddProductFragment : Fragment() {
             }
         }
 
+        // 状态字段：仅状态模式有意义
+        val isStatusMode = category.trackingType == 0
+        val status = if (isStatusMode) currentStatus() else Product.STATUS_SEALED
+        val openedDate = if (isStatusMode && status == Product.STATUS_OPENED) openedDateValue else ""
+
+        if (isStatusMode && status == Product.STATUS_OPENED && openedDate.isEmpty()) {
+            showError("请选择开封日期")
+            return
+        }
+
         val product = Product(
             categoryId = category.id,
             brand = binding.editBrand.text.toString().trim(),
@@ -287,7 +433,9 @@ class AddProductFragment : Fragment() {
             shelfLifeMonths = shelfLifeMonths,
             expiryInputType = inputType,
             photoPath = "",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            status = status,
+            openedDate = openedDate
         )
 
         lifecycleScope.launch {
@@ -311,6 +459,8 @@ class AddProductFragment : Fragment() {
         binding.checkProductionMonthOnly.isChecked = false
         binding.btnClearExpiry.performClick()
         binding.btnClearProduction.performClick()
+        binding.btnClearOpenedDate.performClick()
+        binding.rbSealed.isChecked = true
         binding.radioGroupExpiry.check(R.id.radioDirect)
     }
 

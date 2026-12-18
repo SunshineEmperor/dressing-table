@@ -1,9 +1,14 @@
 package com.example.dressingtable
 
 import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.dressingtable.databinding.ActivityMainBinding
+import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
+import java.util.Date
 
 class MainActivity : AppCompatActivity() {
 
@@ -13,6 +18,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        installCrashHandler()
+        showLastCrashIfAny()
 
         if (savedInstanceState == null) {
             switchFragment(ProductListFragment())
@@ -27,6 +35,37 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+    }
+
+    private fun crashFile(): File = File(filesDir, "last_crash.txt")
+
+    /** 崩溃时把堆栈写入文件，然后交回系统默认处理（照常闪退） */
+    private fun installCrashHandler() {
+        val default = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val sw = StringWriter()
+                throwable.printStackTrace(PrintWriter(sw))
+                crashFile().writeText(
+                    "时间：${Date()}\n线程：${thread.name}\n\n$sw"
+                )
+            } catch (_: Exception) {
+            }
+            default?.uncaughtException(thread, throwable)
+        }
+    }
+
+    /** 下次启动时把上次的崩溃堆栈弹出来 */
+    private fun showLastCrashIfAny() {
+        val f = crashFile()
+        if (!f.exists()) return
+        val text = try { f.readText() } catch (e: Exception) { return }
+        f.delete()
+        AlertDialog.Builder(this)
+            .setTitle("上次崩溃日志（请截图）")
+            .setMessage(text)
+            .setPositiveButton("知道了", null)
+            .show()
     }
 
     private fun switchFragment(fragment: Fragment) {
